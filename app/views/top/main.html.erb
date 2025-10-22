@@ -1,25 +1,24 @@
-<h1>ツイート一覧</h1>
+<h1>ホーム画面</h1>
 
-<% if session[:login_uid] %>
-  <% current_user = User.find_by(uid: session[:login_uid]) %>
-  
-  <%= link_to "プロフィール編集", edit_profile_path(current_user.profile || current_user.build_profile) %>
+<% if current_user %>
+  <p><strong><%= current_user.uid %> さんでログイン中</strong></p>
 
-  <%= form_with model: Tweet.new, local: true do |f| %>
-    <%= f.text_field :message %>
-    <%= f.submit "投稿" %>
-  <% end %>
+  <%= link_to "プロフィール編集", edit_profile_path(current_user.profile || current_user.build_profile) %> |
+  <%= link_to "ログアウト", logout_path %>
+<% else %>
+  <%= link_to "ログイン", login_path %> |
+  <%= link_to "ユーザー登録", new_user_path %>
 <% end %>
 
-<ul>
-  <% @tweets.each do |tweet| %>
-    <li>
-      <%= tweet.user.uid %>: <%= tweet.message %>
-      <% if session[:login_uid] %>
-        <%= link_to "削除", tweet_path(tweet), method: :delete, data: { confirm: "削除しますか？" } %>
-        <%= link_to 'いいね', likes_path(tweet_id: tweet.id), method: :post %>
-        <%= link_to 'いいね削除', like_path(tweet.id), method: :delete %>
-      <% end %>
-    </li>
+<h2>タイムライン</h2>
+<% @tweets.each do |t| %>
+  <p><%= t.user.uid %>：<%= t.message %></p>
+
+  <% if current_user %>
+    <% if current_user.liked?(t) %>
+      <%= button_to "いいね解除", like_path(t), method: :delete %>
+    <% else %>
+      <%= button_to "いいね", likes_path(tweet_id: t.id), method: :post %>
+    <% end %>
   <% end %>
-</ul>
+<% end %>

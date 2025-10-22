@@ -1,24 +1,26 @@
 class TweetsController < ApplicationController
-  def index
-    @tweets = Tweet.all.order(created_at: :desc)
+  def create
+    if current_user
+      @tweet = current_user.tweets.build(tweet_params)
+      if @tweet.save
+        redirect_to root_path
+      else
+        render "top/main"
+      end
+    else
+      redirect_to login_path, notice: "ログインしてください"
+    end
   end
 
-  def create
-    @tweet = current_user.tweets.build(tweet_params)
-    if @tweet.save
-      redirect_to root_path
-    else
-      render :index
-    end
+  def destroy
+    tweet = Tweet.find(params[:id])
+    tweet.destroy
+    redirect_to root_path
   end
 
   private
 
   def tweet_params
-    params.require(:tweet).permit(:message)
-  end
-
-  def current_user
-    User.find_by(uid: session[:login_uid])
+    params.require(:tweet).permit(:content)
   end
 end
